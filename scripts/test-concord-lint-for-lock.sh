@@ -35,13 +35,13 @@ L
 }
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-lock "source = \"git+https://github.com/qtpi-bonding/concord-telemetry.git?rev=$REV#$REV\""
+lock "source = \"git+https://github.com/systematic-coder/concord-telemetry.git?rev=$REV#$REV\""
 out="$("$script" "$work/Cargo.lock")"
 [ "$out" = "$REV" ] || fail "printed '$out', want the concord-lint rev"
 [ -x "$HOME/.cache/concord-lint/$REV/bin/concord-lint" ] || fail "linter not installed under the rev"
 # Built in a target dir and root of its own (never the shared target dir),
 # then moved under the rev.
-grep -Eq -- "^cargo install --locked --root [^ ]+/root --target-dir [^ ]+/target --git https://github.com/qtpi-bonding/concord-telemetry.git --rev $REV concord-lint$" "$STUB_LOG" \
+grep -Eq -- "^cargo install --locked --root [^ ]+/root --target-dir [^ ]+/target --git https://github.com/systematic-coder/concord-telemetry.git --rev $REV concord-lint$" "$STUB_LOG" \
   || fail "unexpected install command: $(cat "$STUB_LOG")"
 grep -q -- "--root $HOME/.cache/concord-lint/" "$STUB_LOG" && fail "installed straight into the cache root"
 
@@ -76,10 +76,10 @@ L
 }
 REV2=89abcdef0123456789abcdef0123456789abcdef
 rm -rf "$HOME/.cache/concord-lint"; : > "$STUB_LOG"
-tele "source = \"git+https://github.com/qtpi-bonding/concord-telemetry.git?rev=$REV2#$REV2\""
+tele "source = \"git+https://github.com/systematic-coder/concord-telemetry.git?rev=$REV2#$REV2\""
 out="$("$script" "$work/Cargo.lock")"
 [ "$out" = "$REV2" ] || fail "fallback printed '$out'"
-grep -q -- "--git https://github.com/qtpi-bonding/concord-telemetry.git --rev $REV2 concord-lint" "$STUB_LOG" \
+grep -q -- "--git https://github.com/systematic-coder/concord-telemetry.git --rev $REV2 concord-lint" "$STUB_LOG" \
   || fail "fallback install: $(cat "$STUB_LOG")"
 
 # concord-lint wins over concord-telemetry when both are there.
@@ -89,12 +89,12 @@ version = 4
 [[package]]
 name = "concord-telemetry"
 version = "0.4.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git#$REV2"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git#$REV2"
 
 [[package]]
 name = "concord-lint"
 version = "0.1.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git#$REV"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git#$REV"
 L
 [ "$("$script" "$work/Cargo.lock")" = "$REV" ] || fail "concord-lint should win"
 
@@ -107,12 +107,12 @@ version = 4
 [[package]]
 name = "$pkg"
 version = "0.1.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git#$REV"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git#$REV"
 
 [[package]]
 name = "$pkg"
 version = "0.2.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git#$REV2"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git#$REV2"
 L
   if "$script" "$work/Cargo.lock" 2>"$work/err"; then fail "two $pkg revs must fail"; fi
   grep -q "more than one" "$work/err" || fail "two $pkg revs: $(cat "$work/err")"
@@ -126,17 +126,17 @@ version = 4
 [[package]]
 name = "concord-lint"
 version = "0.1.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git#$REV"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git#$REV"
 
 [[package]]
 name = "concord-lint"
 version = "0.1.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry.git?rev=$REV#$REV"
+source = "git+https://github.com/systematic-coder/concord-telemetry.git?rev=$REV#$REV"
 L
 [ "$("$script" "$work/Cargo.lock")" = "$REV" ] || fail "same rev twice should pass"
 
 # --path prints the binary path (installing when missing); the default prints the rev.
-lock "source = \"git+https://github.com/qtpi-bonding/concord-telemetry.git?rev=$REV#$REV\""
+lock "source = \"git+https://github.com/systematic-coder/concord-telemetry.git?rev=$REV#$REV\""
 rm -rf "$HOME/.cache/concord-lint"
 out="$("$script" --path "$work/Cargo.lock")"
 [ "$out" = "$HOME/.cache/concord-lint/$REV/bin/concord-lint" ] || fail "--path printed '$out'"

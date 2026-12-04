@@ -13,7 +13,7 @@ Workspace: `concord-telemetry` (library), `concord-telemetry-derive`
 field registry is `fields.toml`. The proto types (`Principal`, `PrincipalKind`,
 `Verification`, the wire `TraceCarrier`), `principal.proto`, `trace_carrier.proto`
 and the build-script helpers live in the separate
-[`concord-telemetry-proto`](https://github.com/qtpi-bonding/concord-telemetry-proto)
+[`concord-telemetry-proto`](https://github.com/systematic-coder/concord-telemetry-proto)
 repo; `concord-telemetry` depends on it and re-exports the types.
 
 ## Features and the off build
@@ -300,10 +300,10 @@ too:
 
 ```toml
 [dependencies]
-concord-telemetry = { git = "https://github.com/qtpi-bonding/concord-telemetry.git", rev = "<revision>" }
-concord-telemetry-proto = { git = "https://github.com/qtpi-bonding/concord-telemetry-proto.git", rev = "<revision>" }
+concord-telemetry = { git = "https://github.com/systematic-coder/concord-telemetry.git", rev = "<revision>" }
+concord-telemetry-proto = { git = "https://github.com/systematic-coder/concord-telemetry-proto.git", rev = "<revision>" }
 [build-dependencies]
-concord-telemetry-proto = { git = "https://github.com/qtpi-bonding/concord-telemetry-proto.git", rev = "<revision>" }
+concord-telemetry-proto = { git = "https://github.com/systematic-coder/concord-telemetry-proto.git", rev = "<revision>" }
 ```
 
 ```rust
@@ -470,7 +470,7 @@ the previous values when the guard drops, including on panic;
 
 ## concord-lint
 
-Install at the rev you pin (or use `scripts/concord-lint-for-lock.sh`, below): `cargo install --git https://github.com/qtpi-bonding/concord-telemetry --rev <rev> concord-lint`.
+Install at the rev you pin (or use `scripts/concord-lint-for-lock.sh`, below): `cargo install --git https://github.com/systematic-coder/concord-telemetry --rev <rev> concord-lint`.
 `concord-lint [--local fields.local.toml] [--baseline lint-baseline.txt [--write-baseline]] <paths...>`
 checks tracing event macros (messages are fixed strings, no interpolation or
 arguments), field names against `fields.toml` plus your local overlay, never-log

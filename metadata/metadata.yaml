@@ -13,7 +13,7 @@ public:
   homepage: ''
   links:
   - type: repo
-    url: https://github.com/qtpi-bonding/concord-telemetry
+    url: https://github.com/systematic-coder/concord-telemetry
 facts:
 - id: otlp-export-opt-in-by-env-endpoint
   assertion: The crate builds OTLP log and trace exporters (HTTP, binary protobuf) only when OTEL_EXPORTER_OTLP_ENDPOINT is set; when it is unset, no exporter or tracer provider is created and nothing is sent.
