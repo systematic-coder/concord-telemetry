@@ -5,4 +5,4 @@ members = ["concord-telemetry", "concord-telemetry-derive", "concord-lint", "con
 [workspace.package]
 edition = "2021"
 rust-version = "1.89"
-repository = "https://github.com/qtpi-bonding/concord-telemetry"
+repository = "https://github.com/systematic-coder/concord-telemetry"

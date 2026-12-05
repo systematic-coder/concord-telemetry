@@ -164,7 +164,7 @@ dependencies = [
 [[package]]
 name = "coded-error"
 version = "0.3.0"
-source = "git+https://github.com/qtpi-bonding/coded-error.git?rev=de21d22e31baff78eae7d4ca817b87430bff1f81#de21d22e31baff78eae7d4ca817b87430bff1f81"
+source = "git+https://github.com/systematic-coder/coded-error.git?rev=390ba468540b62e1e90a3dce76dfa0dbcf44fee4#390ba468540b62e1e90a3dce76dfa0dbcf44fee4"
 dependencies = [
  "anyhow",
  "coded-error-derive",
@@ -175,7 +175,7 @@ dependencies = [
 [[package]]
 name = "coded-error-derive"
 version = "0.3.0"
-source = "git+https://github.com/qtpi-bonding/coded-error.git?rev=de21d22e31baff78eae7d4ca817b87430bff1f81#de21d22e31baff78eae7d4ca817b87430bff1f81"
+source = "git+https://github.com/systematic-coder/coded-error.git?rev=390ba468540b62e1e90a3dce76dfa0dbcf44fee4#390ba468540b62e1e90a3dce76dfa0dbcf44fee4"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -260,7 +260,7 @@ dependencies = [
 [[package]]
 name = "concord-telemetry-proto"
 version = "0.3.0"
-source = "git+https://github.com/qtpi-bonding/concord-telemetry-proto.git?rev=2c696ccd91396879ca8025ef9e8992126c5cfcee#2c696ccd91396879ca8025ef9e8992126c5cfcee"
+source = "git+https://github.com/systematic-coder/concord-telemetry-proto.git?rev=3d8f871946d8326980a262a4882709c170d8bfe1#3d8f871946d8326980a262a4882709c170d8bfe1"
 dependencies = [
  "prost 0.13.5",
  "serde",
