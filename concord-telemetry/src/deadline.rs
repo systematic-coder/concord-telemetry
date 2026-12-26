@@ -9,7 +9,7 @@ pub(crate) fn run_with_deadline<F>(d: Duration, f: F) -> bool
 where
     F: FnOnce() + Send + 'static,
 {
-    let (sender, receiver) = mpsc::channel();
+    let (sender, receiver) = mpsc::sync_channel(1);
     std::thread::spawn(move || {
         f();
         // A send error means the caller stopped waiting at its deadline.
