@@ -10,6 +10,7 @@ use concord_fields::{FieldVerdict, Registry};
 
 use crate::error::LintError;
 
+mod channels;
 mod imports;
 mod macros;
 mod ratchet;
@@ -50,6 +51,7 @@ pub fn scan_file(
     })?;
     let mut visitor = Scanner::new(path, registry);
     visitor.collect_imports(&syntax);
+    visitor.channels = channels::Channels::collect(&syntax);
     visitor.visit_file(&syntax);
     Ok(visitor.violations)
 }
@@ -63,6 +65,8 @@ struct Scanner<'a> {
     skip_registry: bool,
     binary: bool,
     ratchet_skip: bool,
+    in_sanctioned: bool,
+    channels: channels::Channels,
     error_context: usize,
 }
 
@@ -83,6 +87,8 @@ impl<'a> Scanner<'a> {
             skip_registry,
             binary,
             ratchet_skip: skip_registry,
+            in_sanctioned: false,
+            channels: channels::Channels::default(),
             error_context: 0,
         }
     }
@@ -205,6 +211,9 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
     fn visit_item_fn(&mut self, item: &'ast ItemFn) {
         let old = self.skip_registry;
         let old_ratchet = self.ratchet_skip;
+        let old_sanctioned = self.in_sanctioned;
+        self.in_sanctioned = self.path.ends_with("concord-telemetry/src/channel.rs")
+            && item.sig.ident == "unbounded";
         if self.visit_attrs(&item.attrs) {
             self.skip_registry = true;
             self.ratchet_skip = true;
@@ -216,6 +225,7 @@ impl<'ast> Visit<'ast> for Scanner<'_> {
         syn::visit::visit_item_fn(self, item);
         self.skip_registry = old;
         self.ratchet_skip = old_ratchet;
+        self.in_sanctioned = old_sanctioned;
     }
 
     fn visit_impl_item_fn(&mut self, item: &'ast syn::ImplItemFn) {

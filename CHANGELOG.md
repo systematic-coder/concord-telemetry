@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.0 (breaking)
+
+concord-telemetry 0.8.0, concord-lint 0.4.0
+
+### Added
+
+- `channel::unbounded(reason)`: the accepted way to build a channel without a
+  size limit; the reason is recorded with the channel.
+
+### Changed
+
+- `ratchet.raw_channel` reports a bounded Tokio channel written as
+  `tokio::sync::mpsc::channel`, and every call that builds a channel without a
+  size limit (Tokio, futures, std, crossbeam, flume, async_channel, smol),
+  however the call is written — through imports and aliases in the same file.
+  `concord_telemetry::channel::unbounded("why")` is the accepted form.
+
+### Migration
+
+- A repo's lint reports channels it passed before; build them with
+  `channel::unbounded`, give them a size, or record them in its baseline.
+
 ## 0.7.0 (breaking)
 
 concord-telemetry 0.7.0, concord-fields 0.3.0, concord-lint 0.3.0;

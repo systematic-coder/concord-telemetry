@@ -846,3 +846,80 @@ fn lint_errors_are_typed() {
     assert!(error.to_string().contains("widget"));
     assert!(LintError::BadArgs("x".into()).to_string().contains('x'));
 }
+
+#[test]
+fn unbounded_channels_are_flagged_however_the_call_is_written() {
+    for source in [
+        "use tokio::sync::mpsc; fn f() { mpsc::unbounded_channel::<u8>(); }",
+        "use tokio::sync::mpsc::unbounded_channel; fn f() { unbounded_channel(); }",
+        "use tokio::sync::mpsc::{self, unbounded_channel as make}; fn f() { make::<u8>(); }",
+        "use tokio::sync; fn f() { sync::mpsc::unbounded_channel(); }",
+        "use tokio::sync::mpsc as queue; fn f() { queue::unbounded_channel(); }",
+        "mod m { use super::*; fn f() { mpsc::unbounded_channel(); } }",
+        "use super::*; fn f() { unbounded_channel(); }",
+        "use tokio::sync::mpsc::*; fn f() { unbounded_channel(); }",
+        "fn f() { futures::channel::mpsc::unbounded::<u8>(); }",
+        "use futures::channel::mpsc; fn f() { mpsc::unbounded(); }",
+        "use std::sync::mpsc; fn f() { mpsc::channel::<()>(); }",
+        "fn f() { smol::channel::unbounded(); }",
+        "use async_channel::unbounded; fn f() { unbounded(); }",
+        "use crossbeam_channel as cb; fn f() { cb::unbounded(); }",
+        "fn f() { flume::unbounded(); }",
+    ] {
+        assert_eq!(
+            scan("src/lib.rs", source),
+            vec!["ratchet.raw_channel"],
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn calls_that_do_not_build_an_unbounded_channel_are_not_flagged() {
+    for source in [
+        "fn unbounded_channel() {} fn f() { unbounded_channel(); }",
+        "use crate::queue::unbounded_channel; fn f() { unbounded_channel(); }",
+        "use my_crate::mpsc; fn f() { mpsc::unbounded_channel(); }",
+        "fn f() { graph::unbounded(); }",
+        "fn f(q: Q) { q.unbounded(); }",
+        "use concord_telemetry::channel; fn f() { channel::unbounded(\"why\"); }",
+        "use concord_telemetry::channel::unbounded; fn f() { unbounded(\"why\"); }",
+        "use std::sync::mpsc; fn f() { mpsc::sync_channel::<()>(1); }",
+        "use tokio::sync::mpsc; fn f() { mpsc::channel::<u8>(8); }",
+        "#[cfg(test)] mod t { use tokio::sync::mpsc; fn f() { mpsc::unbounded_channel::<u8>(); } }",
+    ] {
+        assert!(scan("src/lib.rs", source).is_empty(), "{source}");
+    }
+}
+
+#[test]
+fn an_unbounded_tokio_finding_keeps_its_baseline_key() {
+    let source = "use tokio::sync::mpsc; fn f() { mpsc::unbounded_channel::<u8>(); }";
+    let registry = Registry::shared();
+    let violations = scan_file(Path::new("src/a.rs"), source, &registry).expect("fixture parses");
+    assert_eq!(violations.len(), 1);
+    assert_eq!(
+        violations[0].key(),
+        "src/a.rs: ratchet.raw_channel: raw tokio channel"
+    );
+    let violations = scan_file(
+        Path::new("src/a.rs"),
+        "fn f() { flume::unbounded(); }",
+        &registry,
+    )
+    .expect("fixture parses");
+    assert_eq!(violations.len(), 1);
+    assert!(violations[0]
+        .detail
+        .ends_with("channel without a size limit"));
+}
+
+#[test]
+fn only_the_librarys_own_constructor_may_build_an_unbounded_channel() {
+    let source = include_str!("../../concord-telemetry/src/channel.rs");
+    assert!(
+        scan("concord-telemetry/src/channel.rs", source).is_empty(),
+        "the library's own constructor must be exempt"
+    );
+    assert_eq!(scan("src/channel.rs", source), vec!["ratchet.raw_channel"]);
+}

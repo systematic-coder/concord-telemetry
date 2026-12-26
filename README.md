@@ -528,6 +528,16 @@ The lint tool reports `ratchet.result_string`, `ratchet.dropped_result`,
 These findings use the same counting baseline mechanism as the existing rules;
 test files and `#[cfg(test)]` modules are skipped.
 
+`ratchet.raw_channel` reports a bounded Tokio channel written as
+`tokio::sync::mpsc::channel`, and every call that builds a channel without a
+size limit (Tokio, futures, std, crossbeam, flume, async_channel, smol),
+through imports and aliases in the same file.
+`concord_telemetry::channel::unbounded("why")` is the accepted form. Not seen:
+a constructor passed as a value without being called, calls inside macro bodies
+that are not comma-separated expressions, and names re-exported by another
+module under another path. A file declared by `#[cfg(test)] mod x;` elsewhere is
+linted unless it is under a `tests/` directory.
+
 ## Checks and scripts
 
 - `scripts/check.sh` is the whole gate, every cargo call through the compile

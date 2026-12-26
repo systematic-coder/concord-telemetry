@@ -25,6 +25,11 @@ impl Scanner<'_> {
     }
 
     /// `ratchet.untraced_spawn` and `ratchet.raw_channel` on a call expression.
+    /// The raw-channel branch keeps the written-path check for the bounded
+    /// Tokio constructor, then asks `channels::Channels` whether the call,
+    /// resolved through the file's imports and aliases, builds a channel
+    /// without a size limit (any library) — except inside the one sanctioned
+    /// `concord-telemetry` `channel::unbounded` constructor.
     pub(super) fn check_spawn_and_channel(&mut self, call: &ExprCall) {
         let path = match &*call.func {
             Expr::Path(path) => quote_path(&path.path),
@@ -41,10 +46,14 @@ impl Scanner<'_> {
                 "ratchet.untraced_spawn",
                 "tokio::spawn without tracing span",
             );
-        } else if path == "tokio::sync::mpsc::channel"
-            || path == "tokio::sync::mpsc::unbounded_channel"
-        {
+        } else if path == "tokio::sync::mpsc::channel" {
             self.add_span(call.func.span(), "ratchet.raw_channel", "raw tokio channel");
+        } else if let Expr::Path(path) = &*call.func {
+            if !self.in_sanctioned {
+                if let Some(detail) = self.channels.unbounded(&path.path, call.args.len()) {
+                    self.add_span(call.func.span(), "ratchet.raw_channel", detail);
+                }
+            }
         }
     }
 
