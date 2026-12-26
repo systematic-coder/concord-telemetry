@@ -24,6 +24,24 @@ pub fn traced<T>(cap: usize) -> (TracedSender<T>, TracedReceiver<T>) {
     )
 }
 
+/// Creates a Tokio channel without a size limit. `reason` says why this one may not
+/// have one; it is for the reader of the call site and may not be blank.
+///
+/// Messages carry no span: use [`traced`] where a bounded channel will do.
+///
+/// # Panics
+/// When `reason` is blank.
+#[track_caller]
+pub fn unbounded<T>(
+    reason: &'static str,
+) -> (mpsc::UnboundedSender<T>, mpsc::UnboundedReceiver<T>) {
+    assert!(
+        !reason.trim().is_empty(),
+        "an unbounded channel needs a reason"
+    );
+    mpsc::unbounded_channel()
+}
+
 impl<T> Clone for TracedSender<T> {
     fn clone(&self) -> Self {
         Self {

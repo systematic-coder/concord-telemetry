@@ -26,7 +26,7 @@ repo; `concord-telemetry` depends on it and re-exports the types.
 | `grpc` | no | `grpc::ServerLayer` / `grpc::client` over `http::Request`; no tonic. |
 | `grpc-status` | no | `grpc::reject`, `reject_anyhow`, `reject_anyhow_redacted` (builds tonic `Status` values); implies `grpc`. |
 | `http-server` | no | `http_server::IngressLayer`. |
-| `channel` | no | `channel::traced`, `channel::spawn_traced`. |
+| `channel` | no | `channel::traced`, `channel::unbounded`, `channel::spawn_traced`. |
 | `lifecycle` | no | `lifecycle::spawn_alive` and `lifecycle::shutdown_signal` (tokio). |
 
 `otel` is a default feature. To build without OpenTelemetry, a consumer sets
@@ -170,7 +170,7 @@ time; empty values there are ignored.
 
 The optional `channel` feature provides `channel::traced` and
 `channel::spawn_traced`, which carry the current tracing span (including its
-baggage) across Tokio channels and spawned tasks. `TracedSender` also has `try_send`, `reserve` (a `TracedPermit` whose `send` records the span current at that call), `closed` and `is_closed`; `TracedReceiver` has `poll_recv` and `close` (0.4.1). The optional `http-server`
+baggage) across Tokio channels and spawned tasks. `TracedSender` also has `try_send`, `reserve` (a `TracedPermit` whose `send` records the span current at that call), `closed` and `is_closed`; `TracedReceiver` has `poll_recv` and `close` (0.4.1). A channel without a size limit is built with `channel::unbounded("why it may not have one")`, which returns Tokio's `UnboundedSender` and `UnboundedReceiver`; the reason may not be blank, and its messages carry no span. The optional `http-server`
 feature provides `http_server::IngressLayer` for joining W3C HTTP ingress
 headers in an `http.server` span.
 

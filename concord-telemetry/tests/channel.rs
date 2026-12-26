@@ -204,3 +204,28 @@ fn poll_once<F: Future>(mut f: std::pin::Pin<&mut F>) -> Poll<F::Output> {
     let mut cx = std::task::Context::from_waker(waker);
     f.as_mut().poll(&mut cx)
 }
+
+// ---- unbounded ----
+
+use concord_telemetry::channel::unbounded;
+
+#[tokio::test]
+async fn unbounded_channel_delivers_every_value_without_a_reader() {
+    let (sender, mut receiver) = unbounded("the reader starts only after every send");
+    for n in 0..10_000u32 {
+        sender.send(n).expect("receiver is alive");
+    }
+    drop(sender);
+    let mut expected = 0;
+    while let Some(n) = receiver.recv().await {
+        assert_eq!(n, expected);
+        expected += 1;
+    }
+    assert_eq!(expected, 10_000);
+}
+
+#[test]
+#[should_panic(expected = "an unbounded channel needs a reason")]
+fn unbounded_channel_without_a_reason_panics() {
+    let _channel = unbounded::<u8>("  ");
+}
