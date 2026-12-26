@@ -178,13 +178,27 @@ impl Channels {
             }
             syn::UseTree::Name(name) => {
                 let name = name.ident.to_string();
-                let mut full = prefix.clone();
-                full.push(name.clone());
-                self.uses.entry(name).or_default().push(full);
+                // `use a::b::{self}` parses as a `Name` leaf with the ident
+                // `self`: the module it names is the path before it, under
+                // that path's last segment.
+                if name == "self" && !prefix.is_empty() {
+                    let module = prefix.last().cloned().expect("prefix is not empty");
+                    self.uses.entry(module).or_default().push(prefix.clone());
+                } else {
+                    let mut full = prefix.clone();
+                    full.push(name.clone());
+                    self.uses.entry(name).or_default().push(full);
+                }
             }
             syn::UseTree::Rename(rename) => {
-                let mut full = prefix.clone();
-                full.push(rename.ident.to_string());
+                // `{self as q}` names the path before the leaf under the alias.
+                let full = if rename.ident == "self" && !prefix.is_empty() {
+                    prefix.clone()
+                } else {
+                    let mut full = prefix.clone();
+                    full.push(rename.ident.to_string());
+                    full
+                };
                 self.uses
                     .entry(rename.rename.to_string())
                     .or_default()
